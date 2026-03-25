@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SolanaVault — DeFi Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #14f195;
+        --primary-dark: #0cc77a;
+        --secondary: #9945ff;
+        --accent: #00d1ff;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --success: #10b981;
+
+        --dark-900: #0a0a0f;
+        --dark-800: #12121a;
+        --dark-700: #1a1a24;
+        --dark-600: #24242e;
+        --dark-500: #2e2e3a;
+
+        --gray-400: #6b7280;
+        --gray-300: #9ca3af;
+        --gray-200: #d1d5db;
+        --white: #ffffff;
+
+        --gradient-primary: linear-gradient(135deg, #14f195 0%, #9945ff 100%);
+        --gradient-card: linear-gradient(
+          145deg,
+          rgba(26, 26, 36, 0.8) 0%,
+          rgba(18, 18, 26, 0.9) 100%
+        );
+
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        --shadow-glow: 0 0 30px rgba(20, 241, 149, 0.2);
+
+        --font-main: 'Space Grotesk', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-main);
+        background: var(--dark-900);
+        color: var(--white);
+        line-height: 1.6;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background:
+          radial-gradient(
+            ellipse at 30% 20%,
+            rgba(20, 241, 149, 0.08) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 70% 80%,
+            rgba(153, 69, 255, 0.08) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      /* Navigation */
+      .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 3rem;
+        background: rgba(10, 10, 15, 0.85);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        z-index: 1000;
+      }
+
+      .nav__logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--white);
+        text-decoration: none;
+      }
+
+      .nav__logo-icon {
+        width: 38px;
+        height: 38px;
+        background: var(--gradient-primary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+      }
+
+      .nav__links {
+        display: flex;
+        gap: 2.5rem;
+        list-style: none;
+      }
+
+      .nav__link {
+        color: var(--gray-300);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: color 0.3s;
+      }
+
+      .nav__link:hover {
+        color: var(--primary);
+      }
+
+      .nav__wallet {
+        padding: 0.7rem 1.4rem;
+        background: var(--gradient-primary);
+        border: none;
+        border-radius: 10px;
+        color: var(--dark-900);
+        font-family: var(--font-main);
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .nav__wallet:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+      }
+
+      /* Hero */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8rem 3rem 4rem;
+        text-align: center;
+      }
+
+      .hero__content {
+        max-width: 850px;
+      }
+
+      .hero__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: rgba(20, 241, 149, 0.1);
+        border: 1px solid rgba(20, 241, 149, 0.3);
+        border-radius: 50px;
+        color: var(--primary);
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+      }
+
+      .hero__badge-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--primary);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.6;
+          transform: scale(0.9);
+        }
+      }
+
+      .hero__title {
+        font-size: 3.75rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 1.25rem;
+      }
+
+      .hero__title span {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero__subtitle {
+        font-size: 1.2rem;
+        color: var(--gray-300);
+        max-width: 550px;
+        margin: 0 auto 2rem;
+      }
+
+      .hero__buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.9rem 1.75rem;
+        border-radius: 12px;
+        font-family: var(--font-main);
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+      }
+
+      .btn--primary {
+        background: var(--gradient-primary);
+        color: var(--dark-900);
+      }
+
+      .btn--primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+      }
+
+      .btn--outline {
+        background: transparent;
+        color: var(--white);
+        border: 1px solid var(--dark-500);
+      }
+
+      .btn--outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .nav__wallet.connected {
+        background: var(--dark-600);
+        cursor: default;
+      }
+
+      /* Stats Bar */
+      .stats-bar {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        padding: 2rem;
+        margin-top: 3rem;
+        background: var(--dark-800);
+        border-radius: 16px;
+        border: 1px solid var(--dark-600);
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat__value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        color: var(--primary);
+      }
+
+      .stat__label {
+        font-size: 0.85rem;
+        color: var(--gray-400);
+        margin-top: 0.25rem;
+      }
+
+      /* Sections */
+      .section {
+        padding: 5rem 3rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+          opacity 0.6s,
+          transform 0.6s;
+      }
+
+      .section--hidden {
+        opacity: 0;
+        transform: translateY(60px);
+      }
+
+      .section__header {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+
+      .section__tag {
+        display: inline-block;
+        padding: 0.4rem 1rem;
+        background: rgba(153, 69, 255, 0.15);
+        border: 1px solid rgba(153, 69, 255, 0.3);
+        border-radius: 50px;
+        color: var(--secondary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+      }
+
+      .section__title {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+      }
+
+      .section__description {
+        color: var(--gray-300);
+        max-width: 550px;
+        margin: 0 auto;
+      }
+
+      /* Token Slider */
+      .token-slider {
+        position: relative;
+        overflow: hidden;
+        padding: 1rem 0;
+      }
+
+      .token-track {
+        display: flex;
+        gap: 1.25rem;
+        transition: transform 0.4s ease;
+      }
+
+      .token-card {
+        flex: 0 0 280px;
+        background: var(--dark-800);
+        border: 1px solid var(--dark-600);
+        border-radius: 16px;
+        padding: 1.5rem;
+        transition:
+          transform 0.3s,
+          border-color 0.3s;
+      }
+
+      .token-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+      }
+
+      .token-card__header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .token-card__icon {
+        width: 48px;
+        height: 48px;
+        background: var(--gradient-primary);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      .token-card__name {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .token-card__symbol {
+        color: var(--gray-400);
+        font-size: 0.85rem;
+        font-family: var(--font-mono);
+      }
+
+      .token-card__price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-family: var(--font-mono);
+        margin-bottom: 0.5rem;
+      }
+
+      .token-card__change {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        font-family: var(--font-mono);
+      }
+
+      .token-card__change--up {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+      }
+
+      .token-card__change--down {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+      }
+
+      .token-slider .slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--dark-500);
+        background: var(--dark-800);
+        border-radius: 50%;
+        color: var(--white);
+        font-size: 1rem;
+        cursor: pointer;
+        z-index: 10;
+        transition: all 0.2s;
+      }
+
+      .token-slider .slider-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .token-slider .slider-btn--left {
+        left: 0;
+      }
+      .token-slider .slider-btn--right {
+        right: 0;
+      }
+
+      /* Tabs - Wallet Features */
+      .tabs {
+        background: var(--dark-800);
+        border: 1px solid var(--dark-600);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .tabs__header {
+        display: flex;
+        border-bottom: 1px solid var(--dark-600);
+      }
+
+      .tabs__btn {
+        flex: 1;
+        padding: 1.25rem 1.5rem;
+        background: transparent;
+        border: none;
+        color: var(--gray-400);
+        font-family: var(--font-main);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+      }
+
+      .tabs__btn::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transition: transform 0.3s;
+      }
+
+      .tabs__btn:hover {
+        color: var(--gray-200);
+      }
+
+      .tabs__btn.active {
+        color: var(--white);
+        background: rgba(20, 241, 149, 0.05);
+      }
+
+      .tabs__btn.active::after {
+        transform: scaleX(1);
+      }
+
+      .tabs__content {
+        display: none;
+        padding: 2rem;
+        animation: fadeIn 0.4s ease;
+      }
+
+      .tabs__content.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .tabs__content h3 {
+        font-size: 1.35rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .tabs__content p {
+        color: var(--gray-300);
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+      }
+
+      .feature-list {
+        list-style: none;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .feature-list li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--gray-200);
+      }
+
+      .feature-list li::before {
+        content: '✓';
+        width: 22px;
+        height: 22px;
+        background: rgba(20, 241, 149, 0.15);
+        color: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+
+      /* Testimonials Slider */
+      .testimonials-slider {
+        position: relative;
+        max-width: 700px;
+        margin: 0 auto;
+        overflow: hidden;
+      }
+
+      .testimonial-slide {
+        position: absolute;
+        width: 100%;
+        opacity: 0;
+        transform: translateX(50px);
+        transition: all 0.5s ease;
+      }
+
+      .testimonial-slide.active {
+        opacity: 1;
+        transform: translateX(0);
+        position: relative;
+      }
+
+      .testimonial-card {
+        background: var(--dark-800);
+        border: 1px solid var(--dark-600);
+        border-radius: 20px;
+        padding: 2.5rem;
+        text-align: center;
+      }
+
+      .testimonial-card__text {
+        font-size: 1.15rem;
+        color: var(--gray-200);
+        line-height: 1.8;
+        margin-bottom: 1.5rem;
+        font-style: italic;
+      }
+
+      .testimonial-card__author {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+      }
+
+      .testimonial-card__avatar {
+        width: 50px;
+        height: 50px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--dark-900);
+      }
+
+      .testimonial-card__info h4 {
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      .testimonial-card__info p {
+        color: var(--gray-400);
+        font-size: 0.85rem;
+        font-family: var(--font-mono);
+      }
+
+      .testimonials-slider .slider-dots {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .testimonials-slider .slider-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--dark-500);
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .testimonials-slider .slider-dot:hover {
+        background: var(--dark-400);
+      }
+
+      .testimonials-slider .slider-dot.active {
+        background: var(--primary);
+        transform: scale(1.3);
+      }
+
+      /* NFT Gallery */
+      .nft-gallery {
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+      }
+
+      .nft-main {
+        position: relative;
+        height: 450px;
+        overflow: hidden;
+        border-radius: 20px 20px 0 0;
+      }
+
+      .nft-slide {
+        position: absolute;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.5s ease;
+      }
+
+      .nft-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .nft-slide__info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 2rem;
+        background: linear-gradient(transparent, rgba(10, 10, 15, 0.95));
+      }
+
+      .nft-slide__collection {
+        font-size: 0.8rem;
+        color: var(--primary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+      }
+
+      .nft-slide__title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+      }
+
+      .nft-slide__price {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      .nft-thumbs {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.75rem;
+        background: var(--dark-800);
+        border-radius: 0 0 20px 20px;
+      }
+
+      .nft-thumb {
+        flex: 1;
+        height: 70px;
+        border-radius: 10px;
+        overflow: hidden;
+        cursor: pointer;
+        opacity: 0.5;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+      }
+
+      .nft-thumb:hover {
+        opacity: 0.8;
+      }
+
+      .nft-thumb.active {
+        opacity: 1;
+        border-color: var(--primary);
+      }
+
+      .nft-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .nft-gallery .slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border: none;
+        background: rgba(10, 10, 15, 0.8);
+        border-radius: 50%;
+        color: var(--white);
+        font-size: 1rem;
+        cursor: pointer;
+        z-index: 10;
+        transition: all 0.2s;
+      }
+
+      .nft-gallery .slider-btn:hover {
+        background: var(--primary);
+        color: var(--dark-900);
+      }
+
+      .nft-gallery .slider-btn--left {
+        left: 1rem;
+      }
+      .nft-gallery .slider-btn--right {
+        right: 1rem;
+      }
+
+      /* Cookie Banner */
+      .cookie-banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--dark-800);
+        border-top: 1px solid var(--dark-600);
+        padding: 1.25rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+        z-index: 9999;
+        transform: translateY(0);
+        transition: transform 0.4s ease;
+      }
+
+      .cookie-banner.hidden {
+        transform: translateY(100%);
+      }
+
+      .cookie-banner__text {
+        color: var(--gray-300);
+        font-size: 0.9rem;
+      }
+
+      .cookie-banner__text a {
+        color: var(--primary);
+        text-decoration: underline;
+      }
+
+      .cookie-banner__buttons {
+        display: flex;
+        gap: 0.75rem;
+      }
+
+      .cookie-banner .btn {
+        padding: 0.6rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      /* Footer */
+      .footer {
+        background: var(--dark-800);
+        border-top: 1px solid var(--dark-600);
+        text-align: center;
+        padding: 2.5rem;
+        color: var(--gray-400);
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .nav {
+          padding: 1rem 1.5rem;
+        }
+        .nav__links {
+          display: none;
+        }
+        .hero {
+          padding: 6rem 1.5rem 3rem;
+        }
+        .hero__title {
+          font-size: 2.5rem;
+        }
+        .stats-bar {
+          flex-wrap: wrap;
+          gap: 1.5rem;
+        }
+        .section {
+          padding: 3.5rem 1.5rem;
+        }
+        .token-card {
+          flex: 0 0 240px;
+        }
+        .nft-main {
+          height: 300px;
+        }
+        .nft-thumbs {
+          display: none;
+        }
+        .cookie-banner {
+          flex-direction: column;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+      <a href="#" class="nav__logo">
+        <span class="nav__logo-icon">◈</span>
+        SolanaVault
+      </a>
+      <ul class="nav__links">
+        <li><a href="#tokens" class="nav__link">Tokens</a></li>
+        <li><a href="#features" class="nav__link">Features</a></li>
+        <li><a href="#community" class="nav__link">Community</a></li>
+        <li><a href="#gallery" class="nav__link">NFTs</a></li>
+      </ul>
+      <button class="nav__wallet" id="connectWallet">Connect Wallet</button>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="hero__content">
+        <div class="hero__badge">
+          <span class="hero__badge-dot"></span>
+          Live on Solana Mainnet
+        </div>
+        <h1 class="hero__title">The Future of <span>DeFi</span> is Here</h1>
+        <p class="hero__subtitle">
+          Stake, swap, and earn with the fastest blockchain. Non-custodial.
+          Permissionless. Built for the next generation.
+        </p>
+        <div class="hero__buttons">
+          <a href="#" class="btn btn--primary">Launch App</a>
+          <a href="#" class="btn btn--outline">Read Docs</a>
+        </div>
+        <div class="stats-bar">
+          <div class="stat">
+            <div class="stat__value" id="tvl">$2.4B</div>
+            <div class="stat__label">Total Value Locked</div>
+          </div>
+          <div class="stat">
+            <div class="stat__value">142K+</div>
+            <div class="stat__label">Active Users</div>
+          </div>
+          <div class="stat">
+            <div class="stat__value">0.00025s</div>
+            <div class="stat__label">Avg Transaction</div>
+          </div>
+          <div class="stat">
+            <div class="stat__value">$0.0001</div>
+            <div class="stat__label">Avg Fee</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Token Slider -->
+    <section class="section section--hidden" id="tokens">
+      <div class="section__header">
+        <span class="section__tag">Live Prices</span>
+        <h2 class="section__title">Trending Tokens</h2>
+        <p class="section__description">
+          Track real-time prices of top Solana ecosystem tokens
+        </p>
+      </div>
+
+      <div class="token-slider" id="tokenSlider">
+        <div class="token-track" id="tokenTrack">
+          <div class="token-card">
+            <div class="token-card__header">
+              <div class="token-card__icon">◎</div>
+              <div>
+                <div class="token-card__name">Solana</div>
+                <div class="token-card__symbol">SOL</div>
+              </div>
+            </div>
+            <div class="token-card__price">$142.85</div>
+            <span class="token-card__change token-card__change--up"
+              >↑ +5.24%</span
+            >
+          </div>
+
+          <div class="token-card">
+            <div class="token-card__header">
+              <div
+                class="token-card__icon"
+                style="background: linear-gradient(135deg, #00d1ff, #9945ff)"
+              >
+                ⬡
+              </div>
+              <div>
+                <div class="token-card__name">Raydium</div>
+                <div class="token-card__symbol">RAY</div>
+              </div>
+            </div>
+            <div class="token-card__price">$1.89</div>
+            <span class="token-card__change token-card__change--up"
+              >↑ +12.4%</span
+            >
+          </div>
+
+          <div class="token-card">
+            <div class="token-card__header">
+              <div
+                class="token-card__icon"
+                style="background: linear-gradient(135deg, #f59e0b, #ef4444)"
+              >
+                🔥
+              </div>
+              <div>
+                <div class="token-card__name">Bonk</div>
+                <div class="token-card__symbol">BONK</div>
+              </div>
+            </div>
+            <div class="token-card__price">$0.000024</div>
+            <span class="token-card__change token-card__change--down"
+              >↓ -3.2%</span
+            >
+          </div>
+
+          <div class="token-card">
+            <div class="token-card__header">
+              <div
+                class="token-card__icon"
+                style="background: linear-gradient(135deg, #10b981, #14f195)"
+              >
+                ◆
+              </div>
+              <div>
+                <div class="token-card__name">Jupiter</div>
+                <div class="token-card__symbol">JUP</div>
+              </div>
+            </div>
+            <div class="token-card__price">$0.92</div>
+            <span class="token-card__change token-card__change--up"
+              >↑ +8.7%</span
+            >
+          </div>
+
+          <div class="token-card">
+            <div class="token-card__header">
+              <div
+                class="token-card__icon"
+                style="background: linear-gradient(135deg, #9945ff, #14f195)"
+              >
+                ⚡
+              </div>
+              <div>
+                <div class="token-card__name">Jito</div>
+                <div class="token-card__symbol">JTO</div>
+              </div>
+            </div>
+            <div class="token-card__price">$2.45</div>
+            <span class="token-card__change token-card__change--up"
+              >↑ +15.2%</span
+            >
+          </div>
+
+          <div class="token-card">
+            <div class="token-card__header">
+              <div
+                class="token-card__icon"
+                style="background: linear-gradient(135deg, #00d1ff, #10b981)"
+              >
+                🌊
+              </div>
+              <div>
+                <div class="token-card__name">Marinade</div>
+                <div class="token-card__symbol">MNDE</div>
+              </div>
+            </div>
+            <div class="token-card__price">$0.12</div>
+            <span class="token-card__change token-card__change--down"
+              >↓ -1.8%</span
+            >
+          </div>
+        </div>
+
+        <button class="slider-btn slider-btn--left" id="tokenLeft">◀</button>
+        <button class="slider-btn slider-btn--right" id="tokenRight">▶</button>
+      </div>
+    </section>
+
+    <!-- Features Tabs -->
+    <section class="section section--hidden" id="features">
+      <div class="section__header">
+        <span class="section__tag">Platform</span>
+        <h2 class="section__title">Powerful Features</h2>
+        <p class="section__description">
+          Everything you need to manage your DeFi portfolio
+        </p>
+      </div>
+
+      <div class="tabs" id="featureTabs">
+        <div class="tabs__header" id="tabsHeader">
+          <button class="tabs__btn active" data-tab="1">💰 Staking</button>
+          <button class="tabs__btn" data-tab="2">🔄 Swaps</button>
+          <button class="tabs__btn" data-tab="3">🏦 Lending</button>
+          <button class="tabs__btn" data-tab="4">🔐 Security</button>
+        </div>
+
+        <div class="tabs__content active" data-content="1">
+          <h3>💰 Liquid Staking</h3>
+          <p>
+            Stake your SOL and receive liquid staking tokens (LSTs) that you can
+            use across DeFi while earning staking rewards. No lockups, no
+            minimums.
+          </p>
+          <ul class="feature-list">
+            <li>Earn 7.2% APY on staked SOL</li>
+            <li>Instant unstaking available</li>
+            <li>Use staked tokens as collateral</li>
+            <li>Auto-compounding rewards</li>
+          </ul>
+        </div>
+
+        <div class="tabs__content" data-content="2">
+          <h3>🔄 Instant Swaps</h3>
+          <p>
+            Swap any Solana token with the best rates aggregated from all major
+            DEXs. Zero slippage on small trades, MEV protection included.
+          </p>
+          <ul class="feature-list">
+            <li>Best price across 10+ DEXs</li>
+            <li>Sub-second execution</li>
+            <li>MEV protection built-in</li>
+            <li>Limit orders supported</li>
+          </ul>
+        </div>
+
+        <div class="tabs__content" data-content="3">
+          <h3>🏦 Lending & Borrowing</h3>
+          <p>
+            Supply assets to earn yield or borrow against your portfolio.
+            Competitive rates, isolated pools for risk management.
+          </p>
+          <ul class="feature-list">
+            <li>Earn up to 12% on stablecoins</li>
+            <li>Borrow at competitive rates</li>
+            <li>Isolated lending pools</li>
+            <li>Flash loans available</li>
+          </ul>
+        </div>
+
+        <div class="tabs__content" data-content="4">
+          <h3>🔐 Security First</h3>
+          <p>
+            Your keys, your crypto. Non-custodial architecture means you're
+            always in control. Multiple audits, bug bounties, and insurance
+            coverage.
+          </p>
+          <ul class="feature-list">
+            <li>Non-custodial — you own your keys</li>
+            <li>Audited by OtterSec & Neodyme</li>
+            <li>$10M bug bounty program</li>
+            <li>Insurance fund protection</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="section section--hidden" id="community">
+      <div class="section__header">
+        <span class="section__tag">Community</span>
+        <h2 class="section__title">Trusted by Thousands</h2>
+        <p class="section__description">See what our community is saying</p>
+      </div>
+
+      <div class="testimonials-slider" id="testimonialsSlider">
+        <div class="testimonial-slide active">
+          <div class="testimonial-card">
+            <p class="testimonial-card__text">
+              "SolanaVault changed how I think about DeFi. The UX is incredible,
+              fees are basically nothing, and I've 3x'd my staking rewards since
+              switching."
+            </p>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar">A</div>
+              <div class="testimonial-card__info">
+                <h4>Alex Chen</h4>
+                <p>@alexdefi</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-slide">
+          <div class="testimonial-card">
+            <p class="testimonial-card__text">
+              "Finally a DeFi platform that doesn't feel like rocket science.
+              Connected my wallet and was earning yield in under 2 minutes. This
+              is the future."
+            </p>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar">S</div>
+              <div class="testimonial-card__info">
+                <h4>Sarah Williams</h4>
+                <p>@sarahw_crypto</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-slide">
+          <div class="testimonial-card">
+            <p class="testimonial-card__text">
+              "The aggregated swaps are a game changer. I'm consistently getting
+              better rates than going direct to DEXs. Plus the security audits
+              give me peace of mind."
+            </p>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar">M</div>
+              <div class="testimonial-card__info">
+                <h4>Marcus Johnson</h4>
+                <p>@marcusj_sol</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-slide">
+          <div class="testimonial-card">
+            <p class="testimonial-card__text">
+              "Been in crypto since 2017 and this is the smoothest DeFi
+              experience I've had. The team ships fast and actually listens to
+              the community."
+            </p>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar">E</div>
+              <div class="testimonial-card__info">
+                <h4>Elena Rodriguez</h4>
+                <p>@elena_eth</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-dots" id="testimonialDots"></div>
+      </div>
+    </section>
+
+    <!-- NFT Gallery -->
+    <section class="section section--hidden" id="gallery">
+      <div class="section__header">
+        <span class="section__tag">Collectibles</span>
+        <h2 class="section__title">Featured NFTs</h2>
+        <p class="section__description">
+          Explore trending collections on Solana
+        </p>
+      </div>
+
+      <div class="nft-gallery" id="nftGallery">
+        <div class="nft-main" id="nftMain">
+          <div class="nft-slide">
+            <img src="https://picsum.photos/id/1025/900/500" alt="NFT 1" />
+            <div class="nft-slide__info">
+              <div class="nft-slide__collection">DeGods Collection</div>
+              <h3 class="nft-slide__title">DeGod #4521</h3>
+              <div class="nft-slide__price">◎ 245.5 SOL</div>
+            </div>
+          </div>
+
+          <div class="nft-slide">
+            <img src="https://picsum.photos/id/1074/900/500" alt="NFT 2" />
+            <div class="nft-slide__info">
+              <div class="nft-slide__collection">y00ts Collection</div>
+              <h3 class="nft-slide__title">y00t #8832</h3>
+              <div class="nft-slide__price">◎ 125.0 SOL</div>
+            </div>
+          </div>
+
+          <div class="nft-slide">
+            <img src="https://picsum.photos/id/1069/900/500" alt="NFT 3" />
+            <div class="nft-slide__info">
+              <div class="nft-slide__collection">Mad Lads</div>
+              <h3 class="nft-slide__title">Mad Lad #2156</h3>
+              <div class="nft-slide__price">◎ 180.8 SOL</div>
+            </div>
+          </div>
+
+          <div class="nft-slide">
+            <img src="https://picsum.photos/id/1059/900/500" alt="NFT 4" />
+            <div class="nft-slide__info">
+              <div class="nft-slide__collection">Tensorians</div>
+              <h3 class="nft-slide__title">Tensorian #672</h3>
+              <div class="nft-slide__price">◎ 89.2 SOL</div>
+            </div>
+          </div>
+
+          <div class="nft-slide">
+            <img src="https://picsum.photos/id/1084/900/500" alt="NFT 5" />
+            <div class="nft-slide__info">
+              <div class="nft-slide__collection">Claynosaurz</div>
+              <h3 class="nft-slide__title">Clayno #1337</h3>
+              <div class="nft-slide__price">◎ 312.0 SOL</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nft-thumbs" id="nftThumbs">
+          <div class="nft-thumb active" data-slide="0">
+            <img src="https://picsum.photos/id/1025/200/100" alt="Thumb 1" />
+          </div>
+          <div class="nft-thumb" data-slide="1">
+            <img src="https://picsum.photos/id/1074/200/100" alt="Thumb 2" />
+          </div>
+          <div class="nft-thumb" data-slide="2">
+            <img src="https://picsum.photos/id/1069/200/100" alt="Thumb 3" />
+          </div>
+          <div class="nft-thumb" data-slide="3">
+            <img src="https://picsum.photos/id/1059/200/100" alt="Thumb 4" />
+          </div>
+          <div class="nft-thumb" data-slide="4">
+            <img src="https://picsum.photos/id/1084/200/100" alt="Thumb 5" />
+          </div>
+        </div>
+
+        <button class="slider-btn slider-btn--left" id="nftLeft">◀</button>
+        <button class="slider-btn slider-btn--right" id="nftRight">▶</button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>SolanaVault © 2026 — Built on Solana. Powered by the community.</p>
+    </footer>
+
+    <!-- Cookie Banner -->
+    <div class="cookie-banner" id="cookieBanner">
+      <p class="cookie-banner__text">
+        🍪 We use cookies to improve your experience. <a href="#">Learn more</a>
+      </p>
+      <div class="cookie-banner__buttons">
+        <button class="btn btn--outline" id="cookieDecline">Decline</button>
+        <button class="btn btn--primary" id="cookieAccept">Accept</button>
+      </div>
+    </div>
+
+    <script src="sandbox.js"></script>
+  </body>
+</html>
